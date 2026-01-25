@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+
+{% block title %}PDV - Ponto Certo{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="container-fluid mt-2">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
+                    <h5 class="mb-0">🛒 Carrinho de Vendas</h5>
+                    {% if sale.items.all %}
+                        <button type="button" 
+                                class="btn btn-sm btn-warning"
+                                hx-post="{% url 'backend.sales:cancel_sale' %}"
+                                hx-target="body"
+                                hx-swap="innerHTML"
+                                hx-confirm="Deseja cancelar esta venda?"
+                                title="[DELETE]">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    {% endif %}
+                </div>
+                <div class="card-body p-2">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Produto</th>
+                                    <th style="width: 80px">Qtd</th>
+                                    <th style="width: 100px" class="text-right">Preço Unit.</th>
+                                    <th style="width: 100px" class="text-right">Total</th>
+                                    <th style="width: 60px">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-items">
+                                {% include 'sales/cart_items.html' %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Busca de Produto -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🔍 Buscar Produto [F2]</h5>
+                </div>
+                <div class="card-body p-2">
+                    <div class="mb-3">
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="product-search" 
+                               placeholder="Digite código, SKU ou nome..."
+                               autocomplete="off">
+                        <small class="text-muted d-block mt-1">
+                            Enter para buscar | ESC para limpar
+                        </small>
+                    </div>
+                    <div id="product-list" class="border-top pt-2" style="max-height: 300px; overflow-y: auto;">
+                        <!-- Resultados da busca -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo da Venda -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">💰 Resumo</h5>
+                </div>
+                <div class="card-body p-3">
+                    <div id="sale-summary">
+                        {% include 'sales/sale_summary.html' %}
+                    </div>
+
+                    <hr class="my-2">
+
+                    <div class="mb-3">
+                        <label for="payment-method" class="form-label small">Pagamento [F3]</label>
+                        <select id="payment-method" class="form-select form-select-sm">
+                            <option value="cash">💵 Dinheiro</option>
+                            <option value="credit_card">💳 Cartão de Crédito</option>
+                            <option value="debit_card">🏧 Cartão de Débito</option>
+                            <option value="pix">📱 PIX</option>
+                            <option value="transfer">🏦 Transferência</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" 
+                                class="btn btn-success btn-lg"
+                                id="checkout-btn"
+                                onclick="handleCheckout()"
+                                title="[F4] ou [ENTER]">
+                            <i class="fas fa-check"></i> Finalizar [F4]
+                        </button>
+                    </div>
+
+                    <hr class="my-2">
+
+                    <div class="text-center small text-muted">
+                        <p><strong>⌨️ Atalhos:</strong></p>
+                        <p>F2 = Buscar | F3 = Pagamento<br>F4 = Finalizar | Delete = Cancelar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listagem de Itens em Estoque -->
+            <div class="card shadow mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📦 Produtos em Estoque</h5>
+                </div>
+                <div class="card-body p-2">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Produto</th>
+                                    <th style="width: 70px">Estoque</th>
+                                    <th style="width: 80px">Preço</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                    <tr style="cursor: pointer;" onclick="addToCart({{ product.id }}, '{{ product.name|escapejs }}')">
+                                        <td>
+                                            <small>
+                                                <strong>{{ product.name }}</strong>
+                                                <br>
+                                                <span class="text-muted">SKU: {{ product.sku }}</span>
+                                            </small>
+                                        </td>
+                                        <td>
+                                            {% if product.current_stock > 10 %}
+                                                <span class="badge bg-success">{{ product.current_stock }}</span>
+                                            {% elif product.current_stock > 0 %}
+                                                <span class="badge bg-warning">{{ product.current_stock }}</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">0</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-success"><strong>R$ {{ product.sale_price|floatformat:2 }}</strong></small>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-3">
+                                            <small>Nenhum produto em estoque</small>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para comprovante -->
+<div id="checkout-modal"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Atalhos de teclado
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'F2' || (e.ctrlKey && e.key === 'f')) {
+        e.preventDefault();
+        document.getElementById('product-search').focus();
+    }
+    if (e.key === 'F3') {
+        e.preventDefault();
+        document.getElementById('payment-method').focus();
+    }
+    if (e.key === 'F4' || (e.ctrlKey && e.key === 'Enter')) {
+        e.preventDefault();
+        handleCheckout();
+    }
+    if (e.key === 'Delete') {
+        e.preventDefault();
+        if (confirm('Deseja cancelar esta venda?')) {
+            htmx.ajax('POST', '{% url "backend.sales:cancel_sale" %}', 'body');
+        }
+    }
+});
+
+// Buscar produtos
+const searchInput = document.getElementById('product-search');
+searchInput.addEventListener('keyup', function(e) {
+    if (e.key === 'Escape') {
+        this.value = '';
+        document.getElementById('product-list').innerHTML = '';
+        return;
+    }
+    
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        searchProducts();
+        return;
+    }
+
+    if (this.value.length >= 2) {
+        // Busca automática após 500ms
+        clearTimeout(window.searchTimeout);
+        window.searchTimeout = setTimeout(searchProducts, 300);
+    } else {
+        document.getElementById('product-list').innerHTML = '';
+    }
+});
+
+// Função para buscar produtos
+function searchProducts() {
+    const query = document.getElementById('product-search').value;
+    if (query.length < 2) return;
+    
+    fetch('{% url "backend.sales:search_products" %}?q=' + encodeURIComponent(query))
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('product-list').innerHTML = html;
+        })
+        .catch(error => console.error('Erro:', error));
+}
+
+// Função para adicionar ao carrinho
+function addToCart(productId, productName) {
+    const quantity = prompt(`Quantidade de ${productName}:`, '1');
+    if (quantity === null) return;
+    
+    const qty = parseInt(quantity);
+    if (isNaN(qty) || qty <= 0) {
+        alert('Quantidade inválida');
+        return;
+    }
+    
+    fetch('{% url "backend.sales:add_to_cart" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            product_id: productId,
+            quantity: qty,
+        })
+    })
+    .then(response => response.text())
+    .then(html => {
+        // Atualizar carrinho
+        document.getElementById('cart-items').innerHTML = html;
+        // Limpar busca
+        document.getElementById('product-search').value = '';
+        document.getElementById('product-list').innerHTML = '';
+        // Reativar focus na busca
+        document.getElementById('product-search').focus();
+        // Atualizar resumo
+        updateSaleSummary();
+    })
+    .catch(error => {
+        alert('Erro ao adicionar ao carrinho: ' + error);
+    });
+}
+
+// Função para remover item do carrinho
+function removeFromCart(itemId) {
+    if (!confirm('Deseja remover este item?')) {
+        return;
+    }
+    
+    fetch('{% url "backend.sales:remove_from_cart" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            item_id: itemId,
+        })
+    })
+    .then(response => response.text())
+    .then(html => {
+        // Atualizar carrinho
+        document.getElementById('cart-items').innerHTML = html;
+        // Atualizar resumo
+        updateSaleSummary();
+    })
+    .catch(error => {
+        alert('Erro ao remover item: ' + error);
+    });
+}
+
+// Função para atualizar quantidade
+function updateQuantity(itemId, quantity) {
+    const qty = parseInt(quantity);
+    if (isNaN(qty) || qty <= 0) {
+        alert('Quantidade inválida');
+        return;
+    }
+    
+    fetch('{% url "backend.sales:update_quantity" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            item_id: itemId,
+            quantity: qty,
+        })
+    })
+    .then(response => response.text())
+    .then(html => {
+        // Atualizar carrinho
+        document.getElementById('cart-items').innerHTML = html;
+        // Atualizar resumo
+        updateSaleSummary();
+    })
+    .catch(error => {
+        alert('Erro ao atualizar quantidade: ' + error);
+    });
+}
+
+// Função para aplicar desconto
+// Função para aplicar desconto
+function applyDiscount(discountValue) {
+    const discount = parseFloat(discountValue);
+    if (isNaN(discount) || discount < 0 || discount > 100) {
+        alert('Desconto inválido');
+        return;
+    }
+    
+    fetch('{% url "backend.sales:apply_discount" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            discount: discount,
+        })
+    })
+    .then(response => response.text())
+    .then(html => {
+        // Atualizar resumo
+        document.getElementById('sale-summary').innerHTML = html;
+        // Atualizar status do botão
+        updateSaleSummary();
+    })
+    .catch(error => {
+        alert('Erro ao aplicar desconto: ' + error);
+    });
+} 
+
+// Função para atualizar resumo
+function updateSaleSummary() {
+    const checkoutBtn = document.getElementById('checkout-btn');
+    // Contar linhas do carrinho que não são a linha vazia
+    const cartItems = document.querySelectorAll('#cart-items tr');
+    // Se houver linhas e nenhuma delas for apenas 'Carrinho vazio', ativar o botão
+    const isEmpty = cartItems.length === 0 || 
+                    (cartItems.length === 1 && cartItems[0].querySelector('td[colspan]'));
+    checkoutBtn.disabled = isEmpty;
+}
+
+// Função para finalizar venda
+function handleCheckout() {
+    const checkoutBtn = document.getElementById('checkout-btn');
+    if (checkoutBtn.disabled) {
+        alert('Adicione produtos ao carrinho');
+        return;
+    }
+    
+    const paymentMethod = document.getElementById('payment-method').value;
+    fetch('{% url "backend.sales:checkout" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            payment_method: paymentMethod,
+        })
+    })
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById('checkout-modal').innerHTML = html;
+        // Aguardar um pouco para o modal ser renderizado
+        setTimeout(() => {
+            const modal = new bootstrap.Modal(document.getElementById('receiptModal'));
+            modal.show();
+        }, 100);
+    })
+    .catch(error => {
+        alert('Erro ao finalizar venda: ' + error);
+    });
+}
+
+// Focus na busca ao carregar
+window.addEventListener('load', function() {
+    document.getElementById('product-search').focus();
+});
+
+// Atualizar checkout button status quando items são adicionados/removidos
+document.addEventListener('htmx:afterSwap', function(event) {
+    updateSaleSummary();
+});
+
+// Atualizar status do botão ao carregar a página
+window.addEventListener('load', function() {
+    updateSaleSummary();
+});
+</script>
+{% endblock %}

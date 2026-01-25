@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard do Gerente - Ponto Certo{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="mb-0">
+                <i class="fas fa-chart-line"></i> Dashboard do Gerente
+            </h1>
+            <small class="text-muted">Bem-vindo, {{ user.get_full_name|default:user.username }}!</small>
+        </div>
+    </div>
+
+    <!-- KPIs do Gerente -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-left-success">
+                <div class="card-body">
+                    <div class="text-success">
+                        <i class="fas fa-dollar-sign fa-3x"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Vendas Hoje
+                        </div>
+                        <div class="h3 mb-0">
+                            R$ {{ total_today|floatformat:2 }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-left-info">
+                <div class="card-body">
+                    <div class="text-info">
+                        <i class="fas fa-dollar-sign fa-3x"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Vendas Esta Semana
+                        </div>
+                        <div class="h3 mb-0">
+                            R$ {{ total_week|floatformat:2 }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendas Recentes -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Últimas Vendas (Hoje)
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Venda #</th>
+                                <th>Horário</th>
+                                <th>Operador</th>
+                                <th>Itens</th>
+                                <th>Total</th>
+                                <th>Método</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales_today %}
+                                <tr>
+                                    <td>{{ sale.sale_number }}</td>
+                                    <td>{{ sale.created_at|date:"H:i:s" }}</td>
+                                    <td>{{ sale.operator.get_full_name }}</td>
+                                    <td>{{ sale.items.count }}</td>
+                                    <td><strong>R$ {{ sale.total|floatformat:2 }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ sale.payment_method|upper }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        Nenhuma venda hoje
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atalhos -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-quick-links"></i> Atalhos Rápidos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'pos' %}" class="btn btn-lg btn-primary w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-cash-register" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">PDV</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'backend.reports:dashboard' %}" class="btn btn-lg btn-info w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-chart-bar" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">Relatórios</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'backend.inventory:movements' %}" class="btn btn-lg btn-success w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-boxes" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">Estoque</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'backend.cash:sessions' %}" class="btn btn-lg btn-warning w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-cash-register" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">Caixa</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-success {
+    border-left: 4px solid #28a745;
+}
+.border-left-info {
+    border-left: 4px solid #17a2b8;
+}
+.card-body {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.text-xs {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Categorias - Ponto Certo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Categorias</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'backend.products:category_add' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Adicionar Categoria
+            </a>
+        </div>
+    </div>
+    
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nome</th>
+                <th>Descrição</th>
+                <th>Status</th>
+                <th style="width: 150px">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td><strong>{{ category.name }}</strong></td>
+                    <td>{{ category.description }}</td>
+                    <td>
+                        {% if category.is_active %}
+                            <span class="badge bg-success">Ativo</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inativo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'backend.products:category_edit' category.id %}" class="btn btn-sm btn-warning" title="Editar">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <a href="{% url 'backend.products:category_delete' category.id %}" class="btn btn-sm btn-danger" title="Deletar" onclick="return confirm('Tem certeza?')">
+                            <i class="fas fa-trash"></i> Deletar
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>Nenhuma categoria cadastrada.</p>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

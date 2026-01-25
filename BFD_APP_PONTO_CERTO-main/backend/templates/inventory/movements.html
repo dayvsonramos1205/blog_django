@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}Movimentação de Estoque - Ponto Certo{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>
+                <i class="fas fa-exchange-alt"></i> Movimentação de Estoque
+            </h2>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Registrar Movimentação
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="product" class="form-label">Produto <span class="text-danger">*</span></label>
+                            <select name="product_id" id="product" class="form-select" required>
+                                <option value="">-- Selecione um produto --</option>
+                                {% for product in products %}
+                                    <option value="{{ product.id }}">
+                                        {{ product.name }} (SKU: {{ product.sku }}) - Estoque: {{ product.current_stock }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="movement_type" class="form-label">Tipo de Movimentação <span class="text-danger">*</span></label>
+                            <select name="movement_type" id="movement_type" class="form-select" required>
+                                <option value="">-- Selecione o tipo --</option>
+                                <option value="in">➕ Entrada (Compra/Devolução)</option>
+                                <option value="out">➖ Saída (Venda/Uso)</option>
+                                <option value="adjustment">🔧 Ajuste de Estoque</option>
+                                <option value="loss">❌ Perda</option>
+                                <option value="return">↩️ Devolução</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="quantity" class="form-label">Quantidade <span class="text-danger">*</span></label>
+                            <input type="number" name="quantity" id="quantity" class="form-control" 
+                                   placeholder="Digite a quantidade" min="1" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reason" class="form-label">Motivo (Opcional)</label>
+                            <textarea name="reason" id="reason" class="form-control" rows="3" 
+                                      placeholder="Descreva o motivo da movimentação"></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check"></i> Registrar Movimentação
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Tipos de Movimentação
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-success"><i class="fas fa-arrow-down"></i> Entrada (IN)</h6>
+                        <p class="text-muted small">Compras, devoluções de clientes, recebimentos</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6 class="text-danger"><i class="fas fa-arrow-up"></i> Saída (OUT)</h6>
+                        <p class="text-muted small">Vendas, consumo interno, transferência</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6 class="text-warning"><i class="fas fa-sliders-h"></i> Ajuste (ADJUSTMENT)</h6>
+                        <p class="text-muted small">Correção de estoque (ex: contagem física)</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6 class="text-dark"><i class="fas fa-trash"></i> Perda (LOSS)</h6>
+                        <p class="text-muted small">Produtos danificados, expirados, etc</p>
+                    </div>
+                    <hr>
+                    <div>
+                        <h6 class="text-primary"><i class="fas fa-undo"></i> Devolução (RETURN)</h6>
+                        <p class="text-muted small">Devolução de cliente, troca</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Histórico de Movimentações -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Histórico de Movimentações (Últimas 100)
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Produto</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                                <th>Custo Total</th>
+                                <th>Usuário</th>
+                                <th>Motivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in movements %}
+                                <tr>
+                                    <td>
+                                        <small>{{ movement.created_at|date:"d/m/Y H:i:s" }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ movement.product.name }}</strong><br>
+                                        <small class="text-muted">{{ movement.product.sku }}</small>
+                                    </td>
+                                    <td>
+                                        {% if movement.movement_type == 'in' %}
+                                            <span class="badge bg-success">Entrada</span>
+                                        {% elif movement.movement_type == 'out' %}
+                                            <span class="badge bg-danger">Saída</span>
+                                        {% elif movement.movement_type == 'adjustment' %}
+                                            <span class="badge bg-warning">Ajuste</span>
+                                        {% elif movement.movement_type == 'loss' %}
+                                            <span class="badge bg-dark">Perda</span>
+                                        {% elif movement.movement_type == 'return' %}
+                                            <span class="badge bg-info">Devolução</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ movement.quantity }}</strong> un
+                                    </td>
+                                    <td>
+                                        {% if movement.total_cost %}
+                                            R$ {{ movement.total_cost|floatformat:2 }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ movement.user.get_full_name|default:movement.user.username }}
+                                    </td>
+                                    <td>
+                                        {% if movement.reason %}
+                                            <small>{{ movement.reason }}</small>
+                                        {% else %}
+                                            <small class="text-muted">-</small>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">
+                                        Nenhuma movimentação registrada
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table thead th {
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+}
+</style>
+{% endblock %}

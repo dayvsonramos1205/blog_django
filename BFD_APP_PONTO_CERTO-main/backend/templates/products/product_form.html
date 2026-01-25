@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if edit %}Editar{% else %}Novo{% endif %} Produto - Ponto Certo{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header {% if edit %}bg-warning{% else %}bg-primary{% endif %} text-white">
+                    <h4 class="mb-0">
+                        {% if edit %}
+                            <i class="fas fa-edit"></i> Editar Produto
+                        {% else %}
+                            <i class="fas fa-plus"></i> Novo Produto
+                        {% endif %}
+                    </h4>
+                </div>
+
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- SKU e Barcode -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.sku.id_for_label }}" class="form-label">{{ form.sku.label }} <span class="text-danger">*</span></label>
+                                {{ form.sku }}
+                                {% if form.sku.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.sku.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.barcode.id_for_label }}" class="form-label">{{ form.barcode.label }}</label>
+                                {{ form.barcode }}
+                                {% if form.barcode.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.barcode.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Nome e Categoria -->
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }} <span class="text-danger">*</span></label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">{{ form.category.label }} <span class="text-danger">*</span></label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.category.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Preços -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.unit_cost.id_for_label }}" class="form-label">{{ form.unit_cost.label }} <span class="text-danger">*</span></label>
+                                {{ form.unit_cost }}
+                                {% if form.unit_cost.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.unit_cost.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.sale_price.id_for_label }}" class="form-label">{{ form.sale_price.label }} <span class="text-danger">*</span></label>
+                                {{ form.sale_price }}
+                                {% if form.sale_price.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.sale_price.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Estoque -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.minimum_stock.id_for_label }}" class="form-label">{{ form.minimum_stock.label }}</label>
+                                {{ form.minimum_stock }}
+                                {% if form.minimum_stock.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.minimum_stock.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.current_stock.id_for_label }}" class="form-label">{{ form.current_stock.label }}</label>
+                                {{ form.current_stock }}
+                                {% if form.current_stock.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.current_stock.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Imagem -->
+                        <div class="mb-3">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">{{ form.image.label }}</label>
+                            {% if product.image %}
+                                <div class="mb-2">
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width: 200px; max-height: 200px;" id="image-preview">
+                                </div>
+                            {% elif product.image_url %}
+                                <div class="mb-2">
+                                    <img src="{{ product.image_url }}" alt="{{ product.name }}" style="max-width: 200px; max-height: 200px;" id="image-preview">
+                                </div>
+                            {% endif %}
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                                <div class="invalid-feedback d-block">{{ form.image.errors.0 }}</div>
+                            {% endif %}
+                            
+                            <!-- Botão para buscar imagem automaticamente -->
+                            {% if edit and product.id %}
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-info btn-sm" 
+                                            hx-post="{% url 'backend.products:update_image' product.id %}"
+                                            hx-swap="none"
+                                            onclick="loadProductImage(event)">
+                                        <i class="fas fa-search"></i> Buscar Imagem Automaticamente
+                                    </button>
+                                    <span id="image-loading" class="ms-2" style="display:none;">
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        <span>Buscando imagem...</span>
+                                    </span>
+                                    <span id="image-message" class="ms-2"></span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Descrição -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-check mb-3">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                {{ form.is_active.label }}
+                            </label>
+                            {% if form.is_active.errors %}
+                                <div class="invalid-feedback d-block">{{ form.is_active.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <a href="{% url 'backend.products:list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Voltar
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> {% if edit %}Atualizar{% else %}Criar{% endif %} Produto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function loadProductImage(event) {
+    event.preventDefault();
+    const button = event.target.closest('button');
+    const loading = document.getElementById('image-loading');
+    const message = document.getElementById('image-message');
+    const url = button.getAttribute('hx-post');
+    
+    // Mostrar loading
+    loading.style.display = 'inline';
+    message.innerHTML = '';
+    message.className = 'ms-2';
+    
+    // Fazer a requisição
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        loading.style.display = 'none';
+        if (data.success) {
+            message.innerHTML = data.message;
+            message.className = 'ms-2 text-success';
+            // Atualizar preview da imagem
+            const preview = document.getElementById('image-preview');
+            if (preview) {
+                preview.src = data.image_url + '?t=' + new Date().getTime();
+            }
+        } else {
+            message.innerHTML = data.message;
+            message.className = 'ms-2 text-danger';
+        }
+    })
+    .catch(error => {
+        loading.style.display = 'none';
+        message.innerHTML = '❌ Erro na requisição';
+        message.className = 'ms-2 text-danger';
+        console.error('Erro:', error);
+    });
+}
+</script>
+{% endblock %}

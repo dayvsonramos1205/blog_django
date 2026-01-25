@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Caixa - Ponto Certo{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>
+                <i class="fas fa-cash-register"></i> Dashboard Caixa
+            </h2>
+            <p class="text-muted">Bem-vindo, {{ user.first_name }}!</p>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">Total de Vendas Hoje</h6>
+                    <h2 class="text-success">R$ {{ total_sales|floatformat:2 }}</h2>
+                    <small class="text-muted">{{ transaction_count }} transações</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">Ticket Médio</h6>
+                    <h2 class="text-info">R$ {{ ticket_medio|floatformat:2 }}</h2>
+                    <small class="text-muted">Por transação</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu de Ações Rápidas -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-lightning-bolt"></i> Ações Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'pos' %}" class="btn btn-lg btn-success me-2">
+                        <i class="fas fa-shopping-cart"></i> Abrir PDV
+                    </a>
+                    <a href="{% url 'backend.sales:list' %}" class="btn btn-lg btn-info">
+                        <i class="fas fa-receipt"></i> Ver Vendas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimas Transações -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Últimas Transações</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Data/Hora</th>
+                                <th>Total</th>
+                                <th>Itens</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales %}
+                                <tr>
+                                    <td><strong>#{{ sale.id }}</strong></td>
+                                    <td>{{ sale.created_at|date:"d/m/Y H:i" }}</td>
+                                    <td><span class="badge bg-success">R$ {{ sale.total|floatformat:2 }}</span></td>
+                                    <td>{{ sale.items.count }}</td>
+                                    <td>
+                                        <a href="{% url 'backend.sales:detail' sale.id %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        Nenhuma transação registrada hoje
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

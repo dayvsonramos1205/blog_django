@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Administrativo - Ponto Certo{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="mb-0">
+                <i class="fas fa-tachometer-alt"></i> Dashboard Administrativo
+            </h1>
+            <small class="text-muted">Bem-vindo, {{ user.get_full_name|default:user.username }}!</small>
+        </div>
+    </div>
+
+    <!-- KPIs Principal -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-left-primary">
+                <div class="card-body">
+                    <div class="text-primary">
+                        <i class="fas fa-dollar-sign fa-3x"></i>
+                    </div>
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                        Vendas Hoje
+                    </div>
+                    <div class="h3 mb-0">
+                        R$ {{ total_sales_today|floatformat:2 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-left-success">
+                <div class="card-body">
+                    <div class="text-success">
+                        <i class="fas fa-shopping-cart fa-3x"></i>
+                    </div>
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                        Transações
+                    </div>
+                    <div class="h3 mb-0">
+                        {{ total_sales_count }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-left-info">
+                <div class="card-body">
+                    <div class="text-info">
+                        <i class="fas fa-boxes fa-3x"></i>
+                    </div>
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                        Produtos
+                    </div>
+                    <div class="h3 mb-0">
+                        {{ total_products }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-left-warning">
+                <div class="card-body">
+                    <div class="text-warning">
+                        <i class="fas fa-exclamation-triangle fa-3x"></i>
+                    </div>
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                        Estoque Baixo
+                    </div>
+                    <div class="h3 mb-0">
+                        {{ low_stock_products }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atalhos Rápidos -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-quick-links"></i> Atalhos Rápidos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'pos' %}" class="btn btn-lg btn-primary btn-block w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-cash-register" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">PDV</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'backend.products:list' %}" class="btn btn-lg btn-info btn-block w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-cube" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">Produtos</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'backend.inventory:movements' %}" class="btn btn-lg btn-success btn-block w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-boxes" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">Estoque</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'register' %}" class="btn btn-lg btn-warning btn-block w-100 d-flex flex-column align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-user-plus" style="font-size: 2.5rem;"></i>
+                                <small class="mt-2 text-center">Novo Usuário</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu de Administração -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs"></i> Administração
+                    </h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="/admin/" class="list-group-item list-group-item-action">
+                        <i class="fas fa-sliders-h"></i> Painel Django Admin
+                    </a>
+                    <a href="{% url 'register' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-users"></i> Gerenciar Usuários
+                    </a>
+                    <a href="{% url 'backend.products:list' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-cube"></i> Gerenciar Produtos
+                    </a>
+                    <a href="{% url 'backend.inventory:movements' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-exchange-alt"></i> Movimentação de Estoque
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Relatórios
+                    </h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'backend.reports:dashboard' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-chart-pie"></i> Dashboard de Relatórios
+                    </a>
+                    <a href="{% url 'backend.cash:sessions' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-cash-register"></i> Sessões de Caixa
+                    </a>
+                    <a href="{% url 'backend.customers:list' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-users"></i> Clientes
+                    </a>
+                    <a href="{% url 'backend.audit:audit_log' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-history"></i> Log de Auditoria
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 4px solid #007bff;
+}
+.border-left-success {
+    border-left: 4px solid #28a745;
+}
+.border-left-info {
+    border-left: 4px solid #17a2b8;
+}
+.border-left-warning {
+    border-left: 4px solid #ffc107;
+}
+.card-body {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.text-xs {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

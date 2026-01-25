@@ -1,0 +1,50 @@
+{% for product in products %}
+    <div class="col-md-6 col-lg-3 col-xl-2 mb-3">
+        <div class="card h-100 shadow-sm">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 120px; object-fit: cover;">
+            {% elif product.image_url %}
+                <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 120px; object-fit: cover;">
+            {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 120px;">
+                    <i class="fas fa-image fa-2x text-muted"></i>
+                </div>
+            {% endif %}
+            
+            <div class="card-body p-2 d-flex flex-column">
+                <h6 class="card-title mb-1">{{ product.name }}</h6>
+                <p class="card-text text-muted small mb-2">
+                    <strong>SKU:</strong> {{ product.sku }}
+                </p>
+                
+                <div class="mt-auto">
+                    <p class="mb-1 small">
+                        <span class="badge bg-success">R$ {{ product.sale_price|floatformat:2 }}</span>
+                    </p>
+                    <p class="mb-2 small">
+                        <span class="badge bg-primary">{{ product.current_stock }} un</span>
+                    </p>
+                </div>
+
+                <div class="btn-group w-100" role="group">
+                    <a href="{% url 'backend.products:detail' product.id %}" class="btn btn-sm btn-info" title="Ver">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="{% url 'backend.products:product_edit' product.id %}" class="btn btn-sm btn-warning" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'backend.products:product_delete' product.id %}" class="btn btn-sm btn-danger" title="Deletar" onclick="return confirm('Tem certeza?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="col-md-12">
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle"></i> Nenhum produto encontrado.
+            <a href="{% url 'backend.products:product_add' %}" class="alert-link">Adicionar novo produto</a>
+        </div>
+    </div>
+{% endfor %}

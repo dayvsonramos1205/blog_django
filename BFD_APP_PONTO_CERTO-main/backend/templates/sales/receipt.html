@@ -1,0 +1,81 @@
+<div class="modal fade" id="receiptModal" tabindex="-1" role="dialog" aria-labelledby="receiptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="receiptModalLabel">Comprovante de Venda</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+        <div class="modal-body">
+            <div class="text-center mb-3">
+                <h6>PONTO CERTO</h6>
+                <small class="text-muted">Sistema de Ponto de Venda</small>
+            </div>
+            
+            <hr>
+            
+            <p><strong>Venda #{{ sale.sale_number }}</strong></p>
+            <p><small class="text-muted">{{ sale.created_at|date:"d/m/Y H:i:s" }}</small></p>
+            <p>Operador: {{ sale.operator.get_full_name }}</p>
+            
+            <hr>
+            
+            <h6>Itens:</h6>
+            <table class="table table-sm">
+                <tbody>
+                    {% for item in sale.items.all %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td class="text-end">x{{ item.quantity }}</td>
+                            <td class="text-end">R$ {{ item.total|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <hr>
+            
+            <div class="row">
+                <div class="col-6"><strong>Subtotal:</strong></div>
+                <div class="col-6 text-end">R$ {{ sale.subtotal|floatformat:2 }}</div>
+            </div>
+            {% if sale.discount_amount > 0 %}
+                <div class="row">
+                    <div class="col-6"><strong>Desconto:</strong></div>
+                    <div class="col-6 text-end">-R$ {{ sale.discount_amount|floatformat:2 }}</div>
+                </div>
+            {% endif %}
+            <div class="row">
+                <div class="col-6"><strong>Total:</strong></div>
+                <div class="col-6 text-end"><strong>R$ {{ sale.total|floatformat:2 }}</strong></div>
+            </div>
+            
+            <hr>
+            
+            <p><strong>Pagamento:</strong></p>
+            <p>Método: {{ payment.get_method_display }}</p>
+            <p>Valor: R$ {{ payment.amount|floatformat:2 }}</p>
+            <p>Status: <span class="badge bg-success">{{ payment.get_status_display }}</span></p>
+            
+            <hr>
+            
+            <div class="text-center">
+                <p class="text-muted"><small>Obrigado pela sua compra!</small></p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" 
+                    class="btn btn-primary"
+                    onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimir
+            </button>
+            <button type="button" 
+                    class="btn btn-secondary"
+                    hx-get="{% url 'backend.sales:pos' %}"
+                    hx-target="body"
+                    hx-swap="innerHTML">
+                Nova Venda
+            </button>
+        </div>
+    </div>
+    </div>
+</div>
